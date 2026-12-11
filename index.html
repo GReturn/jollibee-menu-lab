@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An unofficial Jollibee menu showcase inspired by AI model releases. Explore the lineup, compare benchmarks, and find your best bite on a budget.">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>Jollibee Menu Lab</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="mambaling-menu.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#lineup">Skip to the menu</a>
+  <header class="header" id="top">
+    <div class="shell header-inner">
+      <a href="#top" class="brand" aria-label="Jollibee Menu Lab home"><img src="assets/mark.svg" alt=""> <span>Jollibee <strong>Menu Lab</strong></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#lineup" aria-current="location">Lineup</a><a href="#benchmarks">Benchmarks</a><a href="#model-cards">Model cards</a><a href="#frontier">Frontier</a>
+      </nav>
+      <a class="edition mono" href="#sources">PHILIPPINES EDITION</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="intro">
+      <div class="hero-copy">
+        <p class="eyebrow hero-kicker"><span></span> THE MENU RELEASE</p>
+        <h1 id="intro">Introducing the<br> Jollibee lineup<span>.</span></h1>
+        <p class="hero-description">Filipino fast-food favorites, benchmarked like AI models.</p>
+        <div class="actions"><a class="button light" href="#lineup">Explore lineup</a><a class="button outline" id="family-link" href="#family-meals">Family Super Meals</a></div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="bucket"><img src="assets/bucket.jpg" alt="Jollibee bucket filled with crispy Chickenjoy"></div>
+        <div class="hero-caption mono"><span></span> CHICKENJOY <b>FLAGSHIP</b></div>
+      </div>
+    </section>
+    <section class="section" id="lineup" aria-labelledby="lineup-title">
+      <div class="section-heading">
+        <p class="eyebrow">THE LINEUP</p>
+        <h2 id="lineup-title">Meet the models.</h2>
+        <p>Pick a favorite, then open its model card for the specs.</p>
+      </div>
+      <div class="toolbar">
+        <div id="filters" class="filters" role="group" aria-label="Filter by menu category"></div>
+        <span id="count" class="mono item-count" role="status"></span>
+      </div>
+      <div id="menu-grid" class="menu-grid"></div>
+      <noscript><p>Enable JavaScript to browse the lineup and interactive benchmarks.</p></noscript>
+    </section>
+    <section class="section" id="benchmarks" aria-labelledby="bench-title">
+      <div class="section-heading">
+        <p class="eyebrow">BENCHMARKS</p>
+        <h2 id="bench-title">How they stack up.</h2>
+        <p>Rank menu items by price, calories, or calories per peso.</p>
+      </div>
+      <div class="panel benchmark">
+        <label class="scope-control">Benchmark selection
+          <select id="benchmark-scope"><option value="all">All menu items</option><option value="individual">Individual items</option><option value="family">Family orders</option></select>
+        </label>
+        <div id="metrics" class="filters" role="group" aria-label="Benchmark metric"></div>
+        <div id="benchmark-order" class="benchmark-order" hidden>
+          <div id="ratio-order" class="filters" role="group" aria-label="Calories per peso order"></div>
+        </div>
+        <p id="metric-note" class="metric-note" aria-live="polite"></p>
+        <div id="bars" class="bars"></div>
+      </div>
+    </section>
+    <section class="section" id="model-cards" aria-labelledby="cards-title">
+      <div class="section-heading">
+        <p class="eyebrow">MODEL CARDS</p>
+        <h2 id="cards-title">Compare the specs.</h2>
+        <p>Choose two items. Red highlights the lower listed price or higher estimate.</p>
+      </div>
+      <div class="panel compare-panel">
+        <div class="compare-controls">
+          <label>First menu item <select id="first-model"></select></label>
+          <label>Second menu item <select id="second-model"></select></label>
+        </div>
+        <div id="comparison"></div>
+      </div>
+    </section>
+    <section class="section" id="frontier" aria-labelledby="frontier-title">
+      <div class="section-heading">
+        <p class="eyebrow">PARETO FRONTIER</p>
+        <h2 id="frontier-title">The most calories within budget.</h2>
+        <p id="frontier-description">See which order delivers the most calories for your budget.</p>
+      </div>
+      <div class="panel frontier-panel">
+        <div id="frontier-mode" class="filters" role="group" aria-label="Frontier objective"></div>
+        <label class="scope-control">Order size
+          <select id="frontier-scope"><option value="individual">Individual items</option><option value="family">Family orders</option></select>
+        </label>
+        <div class="plot-head">
+          <div class="legend"><span><i class="legend-line"></i> Frontier</span><span><i class="legend-dot"></i> Menu item</span></div>
+          <label class="budget-label" for="budget">Budget <output id="budget-value" for="budget"></output></label>
+        </div>
+        <input type="range" id="budget" min="0" max="360" value="150" step="1">
+        <div id="budget-result" aria-live="polite" class="budget-result"></div>
+        <div id="plot"></div>
+        <p class="footnote" id="frontier-note"></p>
+      </div>
+    </section>
+    <details class="sources" id="sources">
+      <summary>Data &amp; methodology</summary>
+      <p>Prices follow the Foodpanda menu for Jollibee Super Metro Mambaling in Cebu City. The supplied screenshots take precedence where the online listing differs. Fries combos, sundaes, and the added vanilla and caramel drinks use prices from an earlier Foodpanda menu snapshot for the same branch. A “from” price is the starting price shown in the listing. Prices and availability can change.</p>
+      <p>Calories are estimates for Philippine portions. Solo items use local portion references, including Mix &amp; Match servings where applicable. Family estimates count the entire order. They use Philippine bucket and pan values, added together for bundles where the components are known. The family pie pack uses six regular pie estimates, and Burger Steak Family Savers uses three one-piece meals and three pies. Meals with uncertain portions or add-ons have no calorie estimate.</p>
+      <p>Calories per peso uses the listed price or starting price. The chart compares orders with calorie estimates in the selected size. The most-calories view maximizes calories within budget. The low-price, low-calorie view keeps items for which no alternative costs the same or less and has the same or fewer calories, with at least one strict improvement. Add-ons can raise a starting-price order above the selected budget.</p>
+      <p>Matching Mambaling Chickenjoy meals use Philippine kiosk calorie references. Drink choices can change the total. The Salu-Salo estimate adds the six-piece bucket to three servings each of Jolly Spaghetti, steamed rice and Peach Mango Pie.</p>
+      <p>Matching nugget and burger portions use Philippine kiosk references. The six-piece nugget estimate scales the ten-piece value by piece count. Actual dipping sauce portions can vary.</p>
+      <p>Matching pasta and Burger Steak meals use Philippine kiosk references. Where only the meal with a drink has a reference, the solo estimate subtracts the 75 kcal standard drink. The Burger Steak with Pie and Drink estimate adds a regular Peach Mango Pie to the Burger Steak and drink meal.</p>
+      <p>Where a burger or spaghetti item appears with a standard side or drink, estimates add or subtract 182 kcal for regular fries and 75 kcal for the standard drink. The Chickenjoy and Yumburger Super Meal adds estimates for a Chickenjoy piece with gravy, half a spaghetti serving, one Yumburger, rice and a standard drink.</p>
+      <p>Fries bundles and pie packs add the Philippine estimates for the listed sizes and quantities. The Coke Float combos use the local soda float estimate.</p>
+      <div class="source-links">
+        <a href="https://www.foodpanda.ph/restaurant/v5le/jollibee-super-metro-mambaling" target="_blank" rel="noopener">Foodpanda menu for Cebu City Mambaling</a>
+        <a href="https://calorietsek.com/restaurants/jollibee" target="_blank" rel="noopener">Philippine kiosk calorie references</a>
+        <a href="https://worththecals.com/brands/jollibee" target="_blank" rel="noopener">Philippine solo and family calorie estimates</a>
+        <a href="https://calorvisor.com/en-ph/calories/jollibee" target="_blank" rel="noopener">Philippine Chickenjoy calorie estimate</a>
+        <a href="https://calorietsek.com/guides/rice-calories-per-serving" target="_blank" rel="noopener">Steamed rice calorie estimate</a>
+        <a href="https://calorietsek.com/restaurants/jollibee/chickenjoy" target="_blank" rel="noopener">Philippine Chickenjoy meal estimates</a>
+        <a href="https://calorietsek.com/restaurants/jollibee/chicken-nuggets" target="_blank" rel="noopener">Philippine Chicken Nuggets estimates</a>
+        <a href="https://calorietsek.com/restaurants/jollibee/palabok" target="_blank" rel="noopener">Palabok estimates</a>
+        <a href="https://calorietsek.com/restaurants/jollibee/burger-steak" target="_blank" rel="noopener">Burger Steak estimates</a>
+        <a href="https://calorietsek.com/restaurants/jollibee/chicken-fillet" target="_blank" rel="noopener">Pepper Cream Chicken Fillet estimates</a>
+        <a href="https://calorietsek.com/restaurants/jollibee/special-cheesy-yumburger" target="_blank" rel="noopener">Special Cheesy Yumburger estimate</a>
+        <a href="https://calorietsek.com/restaurants/jollibee/double-special-cheesy-yumburger" target="_blank" rel="noopener">Double Special Cheesy Yumburger estimate</a>
+        <a href="https://www.foodpanda.ph/restaurant/p3pa/jollibee-west-avenue" target="_blank" rel="noopener">Product photos</a>
+        <a href="https://www.foodpanda.ph/restaurant/f2iw/jollibee-robinsons-fuente" target="_blank" rel="noopener">Salu-Salo bundle contents</a>
+        <a href="https://philstarlife.com/index.php/living/924778-list-food-drink-offerings-christmas-2026" target="_blank" rel="noopener">Salu-Salo bucket photo</a>
+        <a href="https://www.foodpanda.ph/restaurant/s6xt/jollibee-taft-drive-thru" target="_blank" rel="noopener">Four-piece family meal photo</a>
+        <a href="https://www.foodpanda.ph/restaurant/yipr/mix-and-match-jollibee-mang-inasal-chowking-and-greenwich-citymall-calapan" target="_blank" rel="noopener">Chickenjoy bucket photo</a>
+      </div>
+    </details>
+  </main>
+  <footer class="shell footer"><a class="brand" href="#top"><img src="assets/mark.svg" alt=""> <span>Jollibee <strong>Menu Lab</strong></span></a><p>Unofficial fan project inspired by AI model releases.</p></footer>
+  <dialog id="model-dialog" aria-labelledby="dialog-title">
+    <form method="dialog"><button class="close" aria-label="Close model card" autofocus>×</button></form>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,178 @@
+const bucketCalories = { 4: 1611, 6: 2417, 8: 3223 };
+const steakPanCalories = { 6: 806, 8: 1074 };
+const spaghettiPanCalories = 1170;
+
+// Prices and the starting-price labels are transcribed from the Mambaling screenshots.
+const mambalingFamilyMeals = [
+  { id: "steak-savers", name: "Burger Steak Family Savers", price: 388, calories: 3 * (348 + 214), serving: "3 one-piece Burger Steaks with rice and 3 Peach Mango Pies" },
+  { id: "bucket-4-sides", name: "4-pc. Chickenjoy Bucket with 2 Rice, 2 Sides and 2 Drinks", price: 625, startsAt: true, alsoChickenjoy: true, serving: "4 pieces, 2 rice, 2 sides and 2 drinks" },
+  { id: "bucket-6-spaghetti", name: "6-pc. Chickenjoy Bucket with Jolly Spaghetti Family Pan", price: 1026, startsAt: true, alsoChickenjoy: true, calories: bucketCalories[6] + spaghettiPanCalories, serving: "6 pieces and one spaghetti family pan" },
+  { id: "bucket-6-sides", name: "6-pc. Chickenjoy Bucket with 3 Rice, 3 Sides and 3 Drinks", price: 875, startsAt: true, alsoChickenjoy: true, serving: "6 pieces, 3 rice, 3 sides and 3 drinks" },
+  { id: "bucket-8-spaghetti", name: "8-pc. Chickenjoy Bucket with Jolly Spaghetti Family Pan", price: 1189, startsAt: true, alsoChickenjoy: true, calories: bucketCalories[8] + spaghettiPanCalories, serving: "8 pieces and one spaghetti family pan" },
+  { id: "bucket-8-sides", name: "8-pc. Chickenjoy Bucket with 4 Rice, 4 Sides and 4 Drinks", price: 1125, startsAt: true, alsoChickenjoy: true, serving: "8 pieces, 4 rice, 4 sides and 4 drinks" },
+  { id: "bucket-6", name: "6-pc. Chickenjoy Solo", price: 578, startsAt: true, alsoChickenjoy: true, calories: bucketCalories[6], serving: "6 pieces of Chickenjoy" },
+  { id: "bucket-8", name: "8-pc. Chickenjoy Solo", price: 751, startsAt: true, alsoChickenjoy: true, calories: bucketCalories[8], serving: "8 pieces of Chickenjoy" },
+  { id: "bucket-6-palabok", name: "6-pc. Chickenjoy with Palabok Family Pan", price: 1250, startsAt: true, alsoChickenjoy: true, serving: "6 pieces and one Palabok family pan" },
+  { id: "bucket-8-palabok", name: "8-pc. Chickenjoy with Palabok Family Pan", price: 1375, startsAt: true, alsoChickenjoy: true, serving: "8 pieces and one Palabok family pan" },
+  { id: "box-4", name: "4-pc. Chickenjoy Family Box Solo", price: 411, startsAt: true, alsoChickenjoy: true, calories: bucketCalories[4], serving: "4 pieces of Chickenjoy" },
+  { id: "bucket-6-rice-spaghetti", name: "6-pc. Chickenjoy with Rice, Jolly Spaghetti and Drinks", price: 1000, startsAt: true, alsoChickenjoy: true, serving: "6 pieces, rice, Jolly Spaghetti and drinks" },
+  { id: "bucket-8-rice-spaghetti", name: "8-pc. Chickenjoy with Rice, Jolly Spaghetti and Drinks", price: 1300, startsAt: true, alsoChickenjoy: true, serving: "8 pieces, rice, Jolly Spaghetti and drinks" },
+  { id: "spaghetti-pan", name: "Jolly Spaghetti Family Pan", price: 375, calories: spaghettiPanCalories, serving: "One family pan" },
+  { id: "palabok-pan", name: "Palabok Family Pan", price: 701, serving: "One family pan" },
+  { id: "steak-6", name: "6-pc. Burger Steak Family Pan", price: 501, calories: steakPanCalories[6], serving: "6 Burger Steak patties with mushroom gravy" },
+  { id: "steak-8", name: "8-pc. Burger Steak Family Pan", price: 664, calories: steakPanCalories[8], serving: "8 Burger Steak patties with mushroom gravy" },
+  { id: "steak-6-spaghetti", name: "6-pc. Burger Steak with Jolly Spaghetti Family Pan", price: 814, calories: steakPanCalories[6] + spaghettiPanCalories, serving: "6 patties and one spaghetti family pan" },
+  { id: "steak-8-spaghetti", name: "8-pc. Burger Steak with Jolly Spaghetti Family Pan", price: 939, calories: steakPanCalories[8] + spaghettiPanCalories, serving: "8 patties and one spaghetti family pan" },
+  { id: "steak-6-palabok", name: "6-pc. Burger Steak with Palabok Family Pan", price: 1014, serving: "6 patties and one Palabok family pan" },
+  { id: "steak-8-palabok", name: "8-pc. Burger Steak with Palabok Family Pan", price: 1139, serving: "8 patties and one Palabok family pan" },
+  { id: "pies-6", name: "Peach Mango 6 Pies To-Go", price: 370, calories: 6 * 214, serving: "6 regular Peach Mango Pies" },
+];
+
+const mambalingChickenjoy = [
+  { id: "chicken-mash", name: "1-pc. Chickenjoy with Mashed Potato", short: "Chickenjoy + Mash", price: 212, calories: 717, serving: "One piece with gravy, rice and mashed potato" },
+  { id: "chicken-hot-mash", name: "1-pc. Crispy Hot Chickenjoy with Mashed Potato", price: 220, serving: "One spicy piece with gravy, rice and mashed potato" },
+  { id: "chicken-mash-drink", name: "1-pc. Chickenjoy with Mashed Potato and Drink", price: 231, calories: 792, serving: "One piece with gravy, rice, mashed potato and a drink" },
+  { id: "chicken-hot-mash-drink", name: "1-pc. Crispy Hot Chickenjoy with Mashed Potato and Drink", price: 239, serving: "One spicy piece with gravy, rice, mashed potato and a drink" },
+  { id: "chicken-soup", name: "1-pc. Chickenjoy with Chicken Macaroni Soup", price: 212, serving: "One piece with gravy, rice and Chicken Macaroni Soup" },
+  { id: "chicken-hot-soup", name: "1-pc. Crispy Hot Chickenjoy with Chicken Macaroni Soup", price: 220, serving: "One spicy piece with gravy, rice and Chicken Macaroni Soup" },
+  { id: "chicken-soup-drink", name: "1-pc. Chickenjoy with Chicken Macaroni Soup and Drink", price: 231, serving: "One piece with gravy, rice, Chicken Macaroni Soup and a drink" },
+  { id: "chicken-hot-soup-drink", name: "1-pc. Crispy Hot Chickenjoy with Chicken Macaroni Soup and Drink", price: 239, serving: "One spicy piece with gravy, rice, Chicken Macaroni Soup and a drink" },
+  { id: "chicken-solo-mambaling", name: "1-pc. Chickenjoy Solo", short: "1-pc. Solo", tag: "Flagship", price: 108, calories: 617, serving: "One piece with gravy and rice" },
+  { id: "chicken-2-solo", name: "2-pc. Chickenjoy Solo", short: "2-pc. Solo", price: 225, calories: 1019, serving: "Two pieces with gravy and rice" },
+  { id: "chicken-spaghetti-mambaling", name: "1-pc. Chickenjoy with Jolly Spaghetti Solo", short: "Chickenjoy + Spaghetti", price: 191, calories: 695, serving: "One piece with gravy and one solo spaghetti" },
+  { id: "chicken-palabok", name: "1-pc. Chickenjoy with Palabok Solo", price: 287, calories: 720, serving: "One piece with gravy and one solo Palabok" },
+  { id: "chicken-super-meal", name: "1-pc. Chickenjoy, Half Jolly Spaghetti, Burger Steak with Rice and Regular Drink", price: 288, calories: 972, serving: "One piece, half spaghetti, one Burger Steak, rice and a regular drink" },
+  { id: "chicken-drink", name: "1-pc. Chickenjoy with Drink", short: "1-pc. + Drink", price: 124, calories: 692, serving: "One piece with gravy, rice and a drink" },
+  { id: "chicken-salu-salo", name: "6-pc. Chickenjoy Salu-Salo Bucket", short: "Salu-Salo Bucket", price: 1074, familyOrder: true, calories: bucketCalories[6] + 3 * (292 + 214 + 214), serving: "Six pieces, three servings of Jolly Spaghetti, three servings of rice and three Peach Mango Pies", description: "A limited-edition Christmas bundle featured in the delivery menu." },
+  { id: "chicken-hot-solo", name: "1-pc. Chickenjoy New Spicy Solo", price: 116, serving: "One spicy piece with gravy and rice" },
+  { id: "chicken-hot-drink", name: "1-pc. Chickenjoy New Spicy with Drink", price: 132, serving: "One spicy piece with gravy, rice and a drink" },
+  { id: "chicken-2-hot-solo", name: "2-pc. Chickenjoy New Spicy Solo", price: 241, serving: "Two spicy pieces with gravy and rice" },
+  { id: "chicken-2-drink", name: "2-pc. Chickenjoy with Drink", short: "2-pc. + Drink", price: 244, calories: 1094, serving: "Two pieces with gravy, rice and a drink" },
+  { id: "chicken-2-hot-drink", name: "2-pc. Chickenjoy New Spicy with Drink", price: 260, serving: "Two spicy pieces with gravy, rice and a drink" },
+  { id: "chicken-double-rice", name: "1-pc. Chickenjoy, Double Rice and Regular Iced Tea", price: 193, serving: "One piece with gravy, two servings of rice and a regular iced tea" },
+  { id: "chicken-yumburger-super-meal", name: "1-pc. Chickenjoy, Half Jolly Spaghetti, Yumburger with Rice and Regular Drink", price: 251, calories: 340 + 146 + 301 + 214 + 75, serving: "One piece with gravy, half spaghetti, one Yumburger, rice and a regular drink" },
+  { id: "chicken-hot-double-rice", name: "1-pc. Chickenjoy New Spicy with Double Rice and Regular Iced Tea", price: 201, serving: "One spicy piece with gravy, two servings of rice and a regular iced tea" },
+  { id: "chicken-hot-spaghetti", name: "1-pc. Chickenjoy New Spicy with Jolly Spaghetti Solo", price: 199, serving: "One spicy piece with gravy and one solo spaghetti" },
+  { id: "chicken-spaghetti-drink", name: "1-pc. Chickenjoy with Jolly Spaghetti and Drink", price: 232, calories: 770, serving: "One piece with gravy, one solo spaghetti and a drink" },
+  { id: "chicken-hot-spaghetti-drink", name: "1-pc. Chickenjoy New Spicy with Jolly Spaghetti and Drink", price: 240, serving: "One spicy piece with gravy, one solo spaghetti and a drink" },
+  { id: "chicken-steak", name: "1-pc. Chickenjoy with Burger Steak Solo", short: "Chickenjoy + Steak", price: 216, calories: 751, serving: "One piece with gravy, one Burger Steak and rice" },
+  { id: "chicken-hot-steak", name: "1-pc. Chickenjoy New Spicy with Burger Steak Solo", price: 224, serving: "One spicy piece with gravy, one Burger Steak and rice" },
+  { id: "chicken-steak-drink", name: "1-pc. Chickenjoy with Burger Steak and Drink", price: 232, calories: 826, serving: "One piece with gravy, one Burger Steak, rice and a drink" },
+  { id: "chicken-hot-steak-drink", name: "1-pc. Chickenjoy New Spicy with Burger Steak and Drink", price: 240, serving: "One spicy piece with gravy, one Burger Steak, rice and a drink" },
+  { id: "chicken-hot-palabok", name: "1-pc. Chickenjoy New Spicy with Palabok Solo", price: 295, serving: "One spicy piece with gravy and one solo Palabok" },
+  { id: "chicken-palabok-drink", name: "1-pc. Chickenjoy with Palabok and Drink", price: 325, calories: 795, serving: "One piece with gravy, one solo Palabok and a drink" },
+  { id: "chicken-hot-super-meal", name: "1-pc. Crispy Hot Chickenjoy, Half Jolly Spaghetti, Burger Steak with Rice and Regular Drink", price: 296, serving: "One spicy piece, half spaghetti, one Burger Steak, rice and a regular drink" },
+  { id: "chicken-hot-palabok-drink", name: "1-pc. Chickenjoy New Spicy with Palabok and Drink", price: 333, serving: "One spicy piece with gravy, one solo Palabok and a drink" },
+].map(item => ({ category: "Chicken", startsAt: true, ...item }));
+
+const mambalingNuggetsAndBurgers = [
+  { id: "nuggets-6", name: "6-pc. Chicken Nuggets", category: "Chicken Nuggets", price: 163, calories: Math.round(452 * 6 / 10), serving: "Six nuggets with dipping sauce", description: "Crispy chicken nuggets served with a dip." },
+  { id: "nuggets-10", name: "10-pc. Chicken Nuggets", category: "Chicken Nuggets", price: 263, calories: 452, serving: "Ten nuggets with dipping sauces" },
+  { id: "special-cheesy-yumburger", name: "Special Cheesy Yumburger Solo", short: "Special Cheesy Yumburger", category: "Burgers", price: 107, calories: 308, serving: "One cheeseburger", description: "A beef patty with cheese, dill pickle, chopped onions and ketchup." },
+  { id: "double-special-cheesy-yumburger", name: "Double Special Cheesy Yumburger Solo", category: "Burgers", price: 212, calories: 494, serving: "One double cheeseburger", description: "Two beef patties with cheese, dill pickle, chopped onions and ketchup." },
+  { id: "special-cheesy-yumburger-drink", name: "Special Cheesy Yumburger with Drink", category: "Burgers", price: 151, calories: 383, serving: "One cheeseburger and a drink" },
+  { id: "double-special-cheesy-yumburger-drink", name: "Double Special Cheesy Yumburger with Drink", category: "Burgers", price: 244, calories: 569, serving: "One double cheeseburger and a drink" },
+  { id: "double-original-cheesy-drink", name: "Double Original Cheesy Yumburger with Drink", category: "Burgers", price: 232, calories: 648, serving: "One double cheeseburger and a drink" },
+  { id: "double-original-cheesy-solo", name: "Double Original Cheesy Yumburger Solo", category: "Burgers", price: 199, calories: 573, serving: "One double cheeseburger" },
+  { id: "original-cheesy-solo", name: "Original Cheesy Yumburger Solo", category: "Burgers", price: 94, calories: 310, serving: "One cheeseburger" },
+  { id: "champ-jr-solo", name: "Champ Jr. Solo", category: "Burgers", price: 188, calories: 588 - 182 - 75, serving: "One burger with lettuce, tomato, cheese and mayo dressing" },
+  { id: "yumburger-drink", name: "Yumburger with Drink", category: "Burgers", price: 107, calories: 301 + 75, serving: "One burger and a drink" },
+  { id: "burger", name: "Yumburger Solo", short: "Yumburger", category: "Burgers", price: 57, calories: 301, serving: "One burger", description: "A beef patty and burger dressing in soft buns." },
+  { id: "original-cheesy-drink", name: "Original Cheesy Yumburger with Drink", category: "Burgers", price: 119, calories: 310 + 75, serving: "One cheeseburger and a drink" },
+  { id: "bacon-cheesy-drink", name: "Bacon Cheesy Yumburger with Drink", category: "Burgers", price: 187, calories: 403, serving: "One bacon cheeseburger and a drink" },
+  { id: "bacon-cheesy-solo", name: "Bacon Cheesy Yumburger Solo", category: "Burgers", price: 161, calories: 328, serving: "One bacon cheeseburger" },
+  { id: "aloha-jr-drink", name: "Amazing Aloha Champ Jr. with Drink", category: "Burgers", price: 249, calories: 666 - 182, serving: "One Aloha Champ Jr. and a drink" },
+  { id: "aloha-jr-solo", name: "Amazing Aloha Champ Jr. Solo", category: "Burgers", price: 226, calories: 666 - 182 - 75, serving: "One Aloha Champ Jr." },
+  { id: "aloha-jr-no-bacon-drink", name: "Amazing Aloha Champ Jr. without Bacon, with Drink", category: "Burgers", price: 224, calories: 355, serving: "One Aloha Champ Jr. without bacon and a drink" },
+  { id: "aloha-jr-no-bacon", name: "Amazing Aloha Champ Jr. without Bacon", category: "Burgers", price: 194, calories: 280, serving: "One Aloha Champ Jr. without bacon" },
+].map(item => ({ startsAt: true, ...item }));
+
+const mambalingPasta = [
+  { id: "spaghetti", name: "Jolly Spaghetti Solo", short: "Spaghetti", price: 85, calories: 292, serving: "One solo serving", description: "Sweet-style spaghetti with sliced hot dogs and grated cheese." },
+  { id: "spaghetti-drink", name: "Jolly Spaghetti with Drink", price: 107, calories: 292 + 75, serving: "One solo spaghetti and a drink" },
+  { id: "palabok-solo", name: "Palabok Solo", price: 201, calories: 318, serving: "One solo Palabok" },
+  { id: "palabok-drink", name: "Palabok with Drink", price: 226, calories: 393, serving: "One solo Palabok and a drink" },
+  { id: "spaghetti-yumburger-drink", name: "Jolly Spaghetti with Yumburger and Drink", short: "Spaghetti + Yumburger", price: 160, calories: 668, serving: "One solo spaghetti, one Yumburger and a drink" },
+  { id: "spaghetti-cheesy-yumburger-drink", name: "Jolly Spaghetti with Cheesy Yumburger and Drink", short: "Spaghetti + Cheesy Yum", price: 207, calories: 677, serving: "One solo spaghetti, one Cheesy Yumburger and a drink" },
+  { id: "spaghetti-steak-solo", name: "Jolly Spaghetti with 1-pc. Burger Steak Solo", price: 187, calories: 715 - 75, serving: "One solo spaghetti and one Burger Steak with rice" },
+  { id: "spaghetti-steak-drink", name: "Jolly Spaghetti with 1-pc. Burger Steak and Drink", short: "Spaghetti + Steak + Drink", price: 188, calories: 715, serving: "One solo spaghetti, one Burger Steak with rice and a drink" },
+].map(item => ({ category: "Pasta", startsAt: true, ...item }));
+
+const mambalingRiceMeals = [
+  { id: "steak-solo-mambaling", name: "1-pc. Burger Steak Solo", short: "Burger Steak Solo", price: 94, calories: 348, serving: "One patty with mushroom gravy and steamed rice" },
+  { id: "pepper-cream-2-solo", name: "2-pc. Pepper Cream Solo", price: 194, startsAt: false, serving: "Two chicken fillet pieces in pepper cream sauce with steamed rice" },
+  { id: "pepper-cream-2-drink", name: "2-pc. Pepper Cream with Drink", price: 219, serving: "Two chicken fillet pieces in pepper cream sauce, steamed rice and a drink" },
+  { id: "pepper-cream-spaghetti", name: "1-pc. Pepper Cream with Jolly Spaghetti Solo", price: 182, calories: 596 - 75, serving: "One piece of pepper cream chicken fillet and one solo spaghetti" },
+  { id: "pepper-cream-spaghetti-drink", name: "1-pc. Pepper Cream with Jolly Spaghetti and Drink", price: 199, calories: 596, serving: "One piece of pepper cream chicken fillet, one solo spaghetti and a drink" },
+  { id: "steak-pie-drink", name: "1-pc. Burger Steak with Pie and Drink", short: "Burger Steak + Pie", price: 110, calories: 423 + 214, serving: "One Burger Steak with rice, one Peach Mango Pie and a drink" },
+  { id: "steak-extra-rice-drink", name: "1-pc. Burger Steak with Extra Sauce, Extra Rice and Drink", price: 110, serving: "One Burger Steak with extra sauce, two servings of rice and a drink" },
+  { id: "steak-drink", name: "1-pc. Burger Steak with Drink", price: 112, calories: 423, serving: "One patty with mushroom gravy, steamed rice and a drink" },
+  { id: "steak-2-solo", name: "2-pc. Burger Steak Solo", price: 165, calories: 557 - 75, serving: "Two patties with mushroom gravy and steamed rice" },
+  { id: "steak-2-drink", name: "2-pc. Burger Steak with Drink", price: 188, calories: 557, serving: "Two patties with mushroom gravy, steamed rice and a drink" },
+  { id: "pepper-fillet-solo", name: "Pepper Cream Chicken Fillet Solo", price: 111, startsAt: false, calories: 442, serving: "One chicken fillet in pepper cream sauce with steamed rice" },
+  { id: "pepper-fillet-drink", name: "Pepper Cream Chicken Fillet with Drink", price: 124, calories: 517, serving: "One chicken fillet in pepper cream sauce, steamed rice and a drink" },
+].map(item => ({ category: "Rice meals", startsAt: true, ...item }));
+
+const mambalingSandwiches = [
+  { id: "cheesy-hotdog-drink", name: "Cheesy Classic Jolly Hotdog with Drink", price: 119, startsAt: true, calories: 375 + 75, serving: "One cheesy hotdog and a drink" },
+  { id: "cheesy-hotdog-solo", name: "Cheesy Classic Jolly Hotdog Solo", price: 107, startsAt: true, calories: 375, serving: "One cheesy hotdog" },
+  { id: "ranch-chicken-sandwich-drink", name: "Creamy Ranch Crunchy Chicken Sandwich with Drink", price: 119, startsAt: true, serving: "One creamy ranch chicken sandwich and a drink" },
+  { id: "ranch-chicken-sandwich", name: "Creamy Ranch Crunchy Chicken Sandwich", price: 88, startsAt: true, serving: "One creamy ranch chicken sandwich" },
+  { id: "tuna-pie-solo", name: "Tuna Pie Solo", price: 101, serving: "One regular tuna pie" },
+  { id: "tuna-pie-trio", name: "Tuna Pie Trio", price: 294, serving: "Three regular tuna pies" },
+  { id: "spicy-tuna-pie", name: "Spicy Tuna Pie", price: 101, serving: "One spicy tuna pie" },
+  { id: "spicy-tuna-pie-trio", name: "Spicy Tuna Pie Trio", price: 294, serving: "Three spicy tuna pies" },
+].map(item => ({ category: "Sandwiches & Savory Pies", ...item }));
+
+const mambalingBeverages = [
+  { id: "iced-vanilla-regular", name: "Iced Vanilla Regular", price: 95, calories: 247, serving: "One regular iced vanilla coffee" },
+  { id: "iced-vanilla-large", name: "Iced Vanilla Large", price: 117, calories: 370, serving: "One large iced vanilla coffee" },
+  { id: "iced-vanilla-float", name: "Iced Vanilla Float", price: 107, calories: 295, serving: "One iced vanilla coffee with a vanilla sundae topping" },
+  { id: "iced-caramel-regular", name: "Iced Caramel Regular", price: 107, calories: 257, serving: "One regular iced caramel coffee" },
+  { id: "iced-caramel-large", name: "Iced Caramel Large", price: 130, calories: 386, serving: "One large iced caramel coffee" },
+  { id: "iced-caramel-float", name: "Iced Caramel Float", price: 126, calories: 305, serving: "One iced caramel coffee with a vanilla sundae topping" },
+  { id: "iced-mocha-regular", name: "Iced Mocha Regular", price: 99, calories: 131, serving: "One regular iced mocha" },
+  { id: "iced-mocha-large", name: "Iced Mocha Large", price: 124, calories: 179, serving: "One large iced mocha" },
+  { id: "iced-mocha-float", name: "Iced Mocha Float", price: 113, calories: 195, serving: "One iced mocha with a vanilla sundae topping" },
+  { id: "iced-latte-regular", name: "Iced Latte Regular", price: 94, calories: 100, serving: "One regular iced latte" },
+  { id: "iced-latte-large", name: "Iced Latte Large", price: 119, calories: 138, serving: "One large iced latte" },
+].map(item => ({ category: "Beverages", ...item }));
+
+const mambalingSides = [
+  { id: "fries", name: "Jolly Crispy Fries Regular", short: "Regular Fries", category: "Sides", price: 71, calories: 182, serving: "One regular fries" },
+  { id: "fries-bucket-mambaling", name: "Jolly Crispy Fries Bucket", short: "Fries Bucket", category: "Sides", price: 222, calories: 485, serving: "One bucket of fries" },
+  { id: "macaroni-soup", name: "Chicken Macaroni Soup", category: "Sides", price: 94, serving: "One bowl of macaroni soup with chicken" },
+  { id: "mashed-potato", name: "Mashed Potato", category: "Sides", price: 94, serving: "One serving of mashed potato with gravy" },
+  { id: "extra-rice", name: "Extra Rice", category: "Sides", price: 54, calories: 214, serving: "One serving of steamed rice" },
+  { id: "extra-chickenjoy-gravy", name: "Extra Chickenjoy Gravy", category: "Sides", price: 19, serving: "One extra serving of Chickenjoy gravy" },
+  { id: "regular-fries-mini-sundae", name: "Regular Fries with Mini Chocolate Sundae", category: "Sides", price: 113, calories: 182 + 137, serving: "One regular fries and one mini chocolate sundae" },
+  { id: "medium-fries-sundae", name: "Medium Fries with Chocolate Sundae", category: "Sides", price: 165, calories: 334 + 247, serving: "One medium fries and one chocolate sundae" },
+  { id: "large-fries-sundae", name: "Large Fries with Chocolate Sundae", category: "Sides", price: 189, calories: 470 + 247, serving: "One large fries and one chocolate sundae" },
+  { id: "bucket-fries-3-sundaes", name: "Bucket of Fries with 3 Chocolate Sundaes", short: "Fries + 3 Sundaes", category: "Sides", price: 353, calories: 485 + 3 * 247, familyOrder: true, serving: "One bucket of fries and three chocolate sundaes" },
+  { id: "regular-fries-coke-float", name: "Regular Fries with Coke Float", category: "Sides", price: 117, calories: 182 + 186, serving: "One regular fries and one Coke Float" },
+  { id: "medium-fries-coke-float", name: "Medium Fries with Coke Float", category: "Sides", price: 165, calories: 334 + 186, serving: "One medium fries and one Coke Float" },
+  { id: "large-fries-coke-float", name: "Large Fries with Coke Float", category: "Sides", price: 189, calories: 470 + 186, serving: "One large fries and one Coke Float" },
+  { id: "bucket-fries-3-coke-floats", name: "Bucket of Fries with 3 Coke Floats", category: "Sides", price: 353, calories: 485 + 3 * 186, familyOrder: true, serving: "One bucket of fries and three Coke Floats" },
+];
+
+const mambalingDesserts = [
+  { id: "pie", name: "Peach Mango Pie", short: "Peach Mango Pie", price: 59, calories: 214, serving: "One regular pie" },
+  { id: "peach-mango-pies-3", name: "Peach Mango 3 Pies To-Go", short: "3 Peach Mango Pies", price: 187, calories: 3 * 214, familyOrder: true, serving: "Three regular Peach Mango Pies" },
+  { id: "large-peach-mango-pies-3", name: "Large Peach Mango Pie 3 Pies To-Go", short: "3 Large Peach Mango Pies", price: 294, calories: 3 * 356, familyOrder: true, serving: "Three large Peach Mango Pies" },
+  { id: "large-peach-mango-pie", name: "Large Peach Mango Pie", price: 101, calories: 356, serving: "One large Peach Mango Pie" },
+  { id: "cookies-cream-sundae", name: "Cookies & Cream Sundae", price: 89, calories: 233, serving: "One cookies and cream sundae" },
+  { id: "chocolate-sundae", name: "Chocolate Sundae", price: 64, calories: 247, serving: "One chocolate sundae" },
+  { id: "mini-chocolate-sundae", name: "Mini Chocolate Sundae", price: 48, calories: 137, serving: "One mini chocolate sundae" },
+].map(item => ({ category: "Desserts", ...item }));
+
+const menu = [
+  ...mambalingFamilyMeals,
+  ...mambalingChickenjoy,
+  ...mambalingNuggetsAndBurgers,
+  ...mambalingPasta,
+  ...mambalingRiceMeals,
+  ...mambalingSandwiches,
+  ...mambalingSides,
+  ...mambalingDesserts,
+  ...mambalingBeverages,
+].map(item => ({ category: "Family Super Meals", ...item }));
