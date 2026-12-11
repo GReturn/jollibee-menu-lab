@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An unofficial Jollibee menu showcase inspired by AI model releases. Explore the lineup, compare benchmarks, and find your best bite on a budget.">
+  <meta name="description" content="Explore the Philippine Jollibee menu, compare prices and calorie estimates, and see which orders fit your budget.">
   <meta name="theme-color" content="#f7f5f0">
-  <title>Jollibee Menu Lab</title>
+  <title>JollibeeMenu Frontier</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="mambaling-menu.js" defer></script>
@@ -15,25 +15,22 @@
   <a class="skip" href="#lineup">Skip to the menu</a>
   <header class="header" id="top">
     <div class="shell header-inner">
-      <a href="#top" class="brand" aria-label="Jollibee Menu Lab home"><img src="assets/mark.svg" alt=""> <span>Jollibee <strong>Menu Lab</strong></span></a>
+      <a href="#top" class="brand" aria-label="JollibeeMenu Frontier home"><img src="assets/mark.svg" alt=""> <span>JollibeeMenu <strong>Frontier</strong></span></a>
       <nav aria-label="Main navigation">
         <a href="#lineup" aria-current="location">Lineup</a><a href="#benchmarks">Benchmarks</a><a href="#model-cards">Model cards</a><a href="#frontier">Frontier</a>
       </nav>
-      <a class="edition mono" href="#sources">PHILIPPINES EDITION</a>
     </div>
   </header>
   <main class="shell">
     <section class="hero" aria-labelledby="intro">
       <div class="hero-copy">
-        <p class="eyebrow hero-kicker"><span></span> THE MENU RELEASE</p>
-        <h1 id="intro">Introducing the<br> Jollibee lineup<span>.</span></h1>
-        <p class="hero-description">Filipino fast-food favorites, benchmarked like AI models.</p>
+        <h1 id="intro">JollibeeMenu<br> Frontier</h1>
+        <p class="hero-description">Compare Philippine Jollibee menu prices and calorie estimates.</p>
         <div class="actions"><a class="button light" href="#lineup">Explore lineup</a><a class="button outline" id="family-link" href="#family-meals">Family Super Meals</a></div>
       </div>
       <div class="hero-visual">
         <div class="hero-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="bucket"><img src="assets/bucket.jpg" alt="Jollibee bucket filled with crispy Chickenjoy"></div>
-        <div class="hero-caption mono"><span></span> CHICKENJOY <b>FLAGSHIP</b></div>
       </div>
     </section>
     <section class="section" id="lineup" aria-labelledby="lineup-title">
@@ -43,7 +40,9 @@
         <p>Pick a favorite, then open its model card for the specs.</p>
       </div>
       <div class="toolbar">
-        <div id="filters" class="filters" role="group" aria-label="Filter by menu category"></div>
+        <label class="category-control" for="menu-category">Menu category
+          <select id="menu-category" aria-controls="menu-grid"></select>
+        </label>
         <span id="count" class="mono item-count" role="status"></span>
       </div>
       <div id="menu-grid" class="menu-grid"></div>
@@ -132,7 +131,7 @@
       </div>
     </details>
   </main>
-  <footer class="shell footer"><a class="brand" href="#top"><img src="assets/mark.svg" alt=""> <span>Jollibee <strong>Menu Lab</strong></span></a><p>Unofficial fan project inspired by AI model releases.</p></footer>
+  <footer class="shell footer"><a class="brand" href="#top"><img src="assets/mark.svg" alt=""> <span>JollibeeMenu <strong>Frontier</strong></span></a><p>Unofficial Jollibee menu guide.</p></footer>
   <dialog id="model-dialog" aria-labelledby="dialog-title">
     <form method="dialog"><button class="close" aria-label="Close model card" autofocus>×</button></form>
     <div id="dialog-content"></div>

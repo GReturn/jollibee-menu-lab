@@ -75,18 +75,18 @@ const filterIds = {
   Pasta: "spaghetti-palabok", "Rice meals": "burger-steak-chicken-fillet", "Super Meals": "super-meals",
   "Sandwiches & Savory Pies": "sandwiches-savory-pies", Sides: "fries-sides", Desserts: "desserts", Beverages: "beverages",
 };
-const filters = get("filters");
-createControls(filters, categories.map(category => [category, categoryLabels[category] || category]), "Featured", renderMenu);
+const categoryPicker = get("menu-category");
 const linkedFilters = new Map();
-for (const [index, category] of categories.entries()) {
+for (const category of categories) {
+  categoryPicker.add(new Option(categoryLabels[category] || category, category));
   const id = filterIds[category];
-  if (!id) continue;
-  const button = filters.children[index];
-  button.id = id;
-  linkedFilters.set(`#${id}`, button);
+  if (id) linkedFilters.set(`#${id}`, category);
 }
-get("family-link").addEventListener("click", () => get("family-meals").click());
-renderMenu("Featured");
+categoryPicker.addEventListener("change", () => renderMenu(categoryPicker.value));
+get("family-link").addEventListener("click", () => {
+  if (location.hash === "#family-meals") showLinkedCategory(familyCategory);
+});
+renderMenu(categoryPicker.value);
 
 const metrics = {
   calories: { title: "Calories", note: "Estimated calories per Philippine serving · highest first", value: item => item.calories, format: calories },
@@ -302,6 +302,11 @@ plot.addEventListener("keydown", event => {
 updateBudget();
 
 const navLinks = [...document.querySelectorAll(".header nav a")];
+function showLinkedCategory(category) {
+  categoryPicker.value = category;
+  renderMenu(category);
+  get("lineup").scrollIntoView();
+}
 function updateNavigation() {
   const hash = location.hash;
   const currentLink = navLinks.find(link => link.hash === hash) || navLinks[0];
@@ -310,8 +315,8 @@ function updateNavigation() {
     else link.removeAttribute("aria-current");
   }
   if (hash === "#sources") get("sources").open = true;
-  const filter = linkedFilters.get(hash);
-  if (filter?.getAttribute("aria-pressed") === "false") filter.click();
+  const category = linkedFilters.get(hash);
+  if (category) showLinkedCategory(category);
 }
 window.addEventListener("hashchange", updateNavigation);
 updateNavigation();
