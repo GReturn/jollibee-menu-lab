@@ -193,7 +193,6 @@ document.addEventListener("click", event => {
 const budget = get("budget");
 const plot = get("plot");
 const frontierScope = get("frontier-scope");
-let frontierMode = "most";
 const familyShortNames = {
   "pies-6": "6 Peach Mango Pies",
   "steak-savers": "Burger Steak Savers",
@@ -206,20 +205,14 @@ const narrowPlot = matchMedia("(max-width: 680px)");
 
 function renderPlot() {
   const family = frontierScope.value === "family";
-  const lowCalories = frontierMode === "low";
-  const direction = lowCalories ? 1 : -1;
   const pool = menuForScope(frontierScope.value);
   const priceOrder = pool.filter(item => Number.isFinite(item.calories))
-    .sort((a, b) => a.price - b.price || direction * (a.calories - b.calories));
-  get("frontier-title").textContent = lowCalories ? "Low price, low calories." : "The most calories within budget.";
-  get("frontier-description").textContent = lowCalories
-    ? "See which orders are hard to beat on both price and total calories."
-    : "See which order delivers the most calories for your budget.";
+    .sort((a, b) => a.price - b.price || b.calories - a.calories);
   get("frontier-note").textContent = `Shows the ${priceOrder.length} of ${pool.length} orders with calorie estimates. Starting prices may change with your choices. Select a point to open its model card.`;
   const frontier = [];
-  let bestCalories = lowCalories ? Infinity : -Infinity;
+  let bestCalories = -Infinity;
   for (const item of priceOrder) {
-    if (direction * item.calories >= direction * bestCalories) continue;
+    if (item.calories <= bestCalories) continue;
     frontier.push(item);
     bestCalories = item.calories;
   }
@@ -242,7 +235,7 @@ function renderPlot() {
   const labeledLeaders = new Set();
   if (family || !compact) {
     let previousY = -Infinity;
-    for (const item of lowCalories ? frontier : [...frontier].reverse()) {
+    for (const item of [...frontier].reverse()) {
       const labelY = y(item.calories);
       if (labelY - previousY < 17) continue;
       labeledLeaders.add(item.id);
@@ -282,7 +275,7 @@ function updateBudget() {
   const best = chart.frontier.findLast(item => item.price <= amount);
   get("budget-value").textContent = pesos(amount);
   get("budget-result").innerHTML = best
-    ? `${frontierMode === "low" ? "Lowest calories within budget" : "Most calories within budget"} · <strong>${best.name}</strong> · ${priceLabel(best)} · ≈ ${calories(best.calories)}`
+    ? `Most calories within budget · <strong>${best.name}</strong> · ${priceLabel(best)} · ≈ ${calories(best.calories)}`
     : "No items with calorie estimates fit this budget.";
   const line = get("budget-line");
   line.setAttribute("x1", chart.x(amount));
@@ -293,10 +286,6 @@ function refreshChart() {
   chart = renderPlot();
   updateBudget();
 }
-createControls(get("frontier-mode"), [["most", "Most calories for budget"], ["low", "Low price, low calories"]], frontierMode, mode => {
-  frontierMode = mode;
-  refreshChart();
-});
 narrowPlot.addEventListener("change", refreshChart);
 frontierScope.addEventListener("change", () => {
   const family = frontierScope.value === "family";

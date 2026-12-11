@@ -100,7 +100,6 @@ tbody tr:last-child > * { border-bottom: 0; }
 thead img { display: block; height: 105px; width: 100%; margin: 0 auto 7px; object-fit: contain; }
 tbody td { font-family: var(--mono); }
 .plot-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-#frontier-mode { margin-bottom: 15px; }
 .legend { display: flex; gap: 15px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
 .legend span { display: inline-flex; gap: 7px; align-items: center; }
 .legend-line { width: 17px; border-top: 3px solid var(--red); }
