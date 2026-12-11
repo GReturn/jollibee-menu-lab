@@ -230,7 +230,7 @@ document.addEventListener("click", event => {
     const target = get("tray-items").querySelector(`[data-tray-item="${trigger.dataset.trayItem}"][data-tray-change="${trayChange}"]`);
     (target && !target.disabled ? target : get("tray-items").querySelector("button:not(:disabled)") || get("tray-budget")).focus();
   }
-  if (share) shareView(trigger, share);
+  if (share) shareView(share);
   if (trigger.id === "compare-item") {
     if (!comparisonPicks.includes(current.id)) pickForComparison(current.id);
     dialog.close();
@@ -465,22 +465,26 @@ function buildShareUrl(section) {
   return url.href;
 }
 
-async function shareView(button, section) {
-  const url = buildShareUrl(section);
-  try {
-    await navigator.clipboard.writeText(url);
-    const label = button.dataset.label ||= button.textContent;
-    button.textContent = "Link copied";
-    get("action-status").textContent = "Link copied to clipboard.";
-    setTimeout(() => { button.textContent = label; }, 1600);
-  } catch {
-    const field = get("share-url");
-    field.value = url;
-    get("share-dialog").showModal();
-    field.focus();
-    field.select();
-  }
+const shareUrl = get("share-url");
+const copyShareUrl = get("copy-share-url");
+
+function shareView(section) {
+  shareUrl.value = buildShareUrl(section);
+  copyShareUrl.textContent = "Copy link";
+  get("share-dialog").showModal();
+  shareUrl.select();
 }
+
+copyShareUrl.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(shareUrl.value);
+    copyShareUrl.textContent = "Link copied";
+    get("action-status").textContent = "Link copied to clipboard.";
+  } catch {
+    shareUrl.focus();
+    shareUrl.select();
+  }
+});
 
 function restoreSharedView() {
   const params = new URLSearchParams(location.search);

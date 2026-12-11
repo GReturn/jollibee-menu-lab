@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#f7f5f0">
   <title>JollibeeMenu Frontier</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=planner-1">
+  <link rel="stylesheet" href="style.css?v=planner-2">
   <script src="mambaling-menu.js" defer></script>
-  <script src="app.js?v=planner-1" defer></script>
+  <script src="app.js?v=planner-2" defer></script>
 </head>
 <body>
   <a class="skip" href="#lineup">Skip to the menu</a>
@@ -180,8 +180,9 @@
   <dialog id="share-dialog" aria-labelledby="share-title">
     <form method="dialog"><button class="close" aria-label="Close share link">×</button></form>
     <h2 id="share-title">Share this view</h2>
-    <label for="share-url">Copy this link</label>
-    <input id="share-url" type="text" readonly>
+    <label for="share-url">Link to this view</label>
+    <input id="share-url" type="text" readonly autofocus>
+    <div class="inline-actions"><button class="utility-button" id="copy-share-url" type="button">Copy link</button></div>
   </dialog>
   <dialog id="model-dialog" aria-labelledby="dialog-title">
     <form method="dialog"><button class="close" aria-label="Close model card" autofocus>×</button></form>

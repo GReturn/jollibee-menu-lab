@@ -106,7 +106,7 @@ h1 { margin-bottom: 19px; font-size: clamp(52px, 6.1vw, 91px); font-weight: 880;
 .planner-totals dd { margin: 0; text-align: right; font-weight: 750; }
 .over-budget { color: var(--dark-red); }
 .comparison-difference { margin: 12px 0; color: var(--muted); font-size: 14px; }
-#share-url { display: block; margin-top: 6px; }
+#share-url { display: block; margin: 6px 0 12px; }
 .scope-control { display: grid; gap: 4px; max-width: 270px; margin-bottom: 15px; font-size: 14px; font-weight: 700; }
 .benchmark-order { margin-top: 10px; }
 .metric-note, .footnote { margin: 15px 0; color: var(--muted); font-size: 14px; }
