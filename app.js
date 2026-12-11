@@ -25,16 +25,36 @@ function createControls(container, choices, current, onChange) {
   }
 }
 
-function renderMenu(category) {
-  const selected = category === "Featured" ? featuredMenu : categoryListings[category] || menu.filter(item => item.category === category);
+const menuSearch = get("menu-search");
+const menuPrice = get("menu-price");
+const menuGrid = get("menu-grid");
+const tray = new Map();
+const comparisonPicks = [];
+const searchText = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+function renderMenu() {
+  const category = categoryPicker.value;
+  const pool = category === "All" ? menu : category === "Featured" ? featuredMenu : categoryListings[category] || categoryItems(category);
+  const terms = searchText(menuSearch.value).split(" ").filter(Boolean);
+  const limit = menuPrice.value ? Number(menuPrice.value) : Infinity;
+  const selected = pool.filter(item => {
+    const text = searchText([item.name, categoryLabels[item.category] || item.category, item.description].join(" "));
+    return item.price <= limit && terms.every(term => text.includes(term));
+  });
   get("count").textContent = `${selected.length} ${selected.length === 1 ? "item" : "items"}`;
-  get("menu-grid").innerHTML = selected.map(item => `
-    <button type="button" class="food-card ${item.tag === "Flagship" ? "flagship" : ""}" data-item="${item.id}" aria-haspopup="dialog">
-      <span class="card-tag mono">${(item.tag || item.category).toUpperCase()}</span>
-      ${photo(item)}
-      <span class="food-title">${item.name}</span>
-      <span class="food-stats"><strong>${priceLabel(item)}</strong><span>${item.calories === undefined ? "Calories unavailable" : `≈ ${calories(item.calories)}`}</span></span>
-    </button>`).join("");
+  menuGrid.innerHTML = selected.map(item => `
+    <article class="food-card ${item.tag === "Flagship" ? "flagship" : ""}">
+      <button type="button" class="food-details" data-item="${item.id}" aria-haspopup="dialog">
+        ${photo(item)}
+        <span class="food-title">${item.name}</span>
+        <span class="food-stats"><strong>${priceLabel(item)}</strong><span>${item.calories === undefined ? "Calories unavailable" : `≈ ${calories(item.calories)}`}</span></span>
+      </button>
+      <div class="food-actions">
+        <button type="button" data-add="${item.id}" aria-label="Add ${item.name} to tray">Add to tray</button>
+        <button type="button" data-compare="${item.id}" aria-label="Compare ${item.name}" aria-pressed="false">Compare</button>
+      </div>
+    </article>`).join("") || '<p class="empty-results">No items match. Try a different search, category, or price.</p>';
+  updateMenuActions();
 }
 
 const familyCategory = "Family Super Meals";
@@ -82,11 +102,18 @@ for (const category of categories) {
   const id = filterIds[category];
   if (id) linkedFilters.set(`#${id}`, category);
 }
-categoryPicker.addEventListener("change", () => renderMenu(categoryPicker.value));
+categoryPicker.add(new Option("All menu items", "All"), 0);
+categoryPicker.value = "Featured";
+categoryPicker.addEventListener("change", renderMenu);
+for (const field of [menuSearch, menuPrice]) {
+  field.addEventListener(field === menuSearch ? "input" : "change", () => {
+    if (categoryPicker.value === "Featured" && (menuSearch.value.trim() || menuPrice.value)) categoryPicker.value = "All";
+    renderMenu();
+  });
+}
 get("family-link").addEventListener("click", () => {
   if (location.hash === "#family-meals") showLinkedCategory(familyCategory);
 });
-renderMenu(categoryPicker.value);
 
 const metrics = {
   calories: { title: "Calories", note: "Estimated calories per Philippine serving · highest first", value: item => item.calories, format: calories },
@@ -139,7 +166,11 @@ for (const select of [first, second]) {
     group.append(...items.map(item => new Option(item.name, item.id)));
     select.append(group);
   }
-  select.addEventListener("change", renderComparison);
+  select.addEventListener("change", () => {
+    comparisonPicks.splice(0, comparisonPicks.length, ...new Set([first.value, second.value]));
+    renderComparison();
+    updateMenuActions();
+  });
 }
 first.value = "chicken-solo-mambaling";
 second.value = "spaghetti";
@@ -149,15 +180,21 @@ function renderComparison() {
   const rows = ["price", "calories", "value"].map(key => {
     const { title, value, format, ascending } = metrics[key];
     const values = items.map(value);
-    const best = (ascending ? Math.min : Math.max)(...values);
+    const best = (ascending ? Math.min : Math.max)(...values.filter(Number.isFinite));
     return `<tr><th scope="row">${title}</th>${values.map((metric, index) => `
       <td${metric === best && values[0] !== values[1] ? ' class="winner"' : ""}>${Number.isFinite(metric) ? format(metric, items[index]) : "Unavailable"}</td>`).join("")}</tr>`;
   }).join("");
-  get("comparison").innerHTML = `<table aria-label="Menu model comparison"><thead><tr><th scope="col">Menu item</th>
-    ${items.map(item => `<th scope="col">${photo(item)}${item.name}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  const [a, b] = items;
+  const priceGap = Math.abs(a.price - b.price);
+  const calGap = Math.abs(a.calories - b.calories);
+  const priceDifference = priceGap ? `${(a.price < b.price ? a : b).name} costs ${pesos(priceGap)} less at listed prices.` : "Same listed price.";
+  const calorieDifference = Number.isFinite(calGap)
+    ? calGap ? `${(a.calories < b.calories ? a : b).name} is estimated at ${calories(calGap)} less.` : "Same estimated calories."
+    : "Calorie difference unavailable.";
+  get("comparison").innerHTML = `<table aria-label="Menu item comparison"><thead><tr><th scope="col">Menu item</th>
+    ${items.map(item => `<th scope="col">${photo(item)}${item.name}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+    <p class="comparison-difference">${priceDifference} ${calorieDifference}</p>`;
 }
-renderComparison();
-
 const dialog = get("model-dialog");
 let current;
 
@@ -174,20 +211,32 @@ function showModel(item) {
       <div><dt>Calories per peso</dt><dd>${item.calories === undefined ? "Unavailable" : ratio(item).toFixed(2)}</dd></div>
     </dl>
     <p class="footnote">Philippine serving · ${item.serving}</p>
-    <button class="button dialog-action" type="button" id="compare-item">Compare this item</button>`;
+    <div class="inline-actions">
+      <button class="button dialog-action" type="button" data-add="${item.id}">Add to tray</button>
+      <button class="utility-button" type="button" id="compare-item">Compare this item</button>
+    </div>`;
   dialog.showModal();
 }
 
 document.addEventListener("click", event => {
-  const trigger = event.target.closest("[data-item]");
-  if (trigger) showModel(byId[trigger.dataset.item]);
-  if (event.target.id !== "compare-item") return;
-  if (current.id === second.value) second.value = first.value;
-  first.value = current.id;
-  renderComparison();
-  dialog.close();
-  location.hash = "model-cards";
-  first.focus({ preventScroll: true });
+  const trigger = event.target.closest("[data-item], [data-add], [data-compare], [data-tray-change], [data-share], #compare-item");
+  if (!trigger) return;
+  const { item, add, compare, trayChange, share } = trigger.dataset;
+  if (item) showModel(byId[item]);
+  if (add) changeTray(add, 1);
+  if (compare) pickForComparison(compare);
+  if (trayChange) {
+    changeTray(trigger.dataset.trayItem, Number(trayChange));
+    const target = get("tray-items").querySelector(`[data-tray-item="${trigger.dataset.trayItem}"][data-tray-change="${trayChange}"]`);
+    (target && !target.disabled ? target : get("tray-items").querySelector("button:not(:disabled)") || get("tray-budget")).focus();
+  }
+  if (share) shareView(trigger, share);
+  if (trigger.id === "compare-item") {
+    if (!comparisonPicks.includes(current.id)) pickForComparison(current.id);
+    dialog.close();
+    location.hash = "model-cards";
+    first.focus({ preventScroll: true });
+  }
 });
 
 const budget = get("budget");
@@ -301,10 +350,177 @@ plot.addEventListener("keydown", event => {
 });
 updateBudget();
 
+const trayBudget = get("tray-budget");
+const groupSize = get("group-size");
+const familyOrders = menu.filter(isFamilyOrder).sort((a, b) => a.price - b.price);
+const pesoPerPerson = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+
+function normalizedNumber(field, fallback) {
+  const value = field.valueAsNumber;
+  return Number.isFinite(value) ? Math.min(Number(field.max), Math.max(Number(field.min), Math.round(value))) : fallback;
+}
+
+function updateMenuActions() {
+  get("compare-count").textContent = comparisonPicks.length;
+  for (const button of menuGrid.querySelectorAll("[data-compare]")) {
+    button.setAttribute("aria-pressed", String(comparisonPicks.includes(button.dataset.compare)));
+  }
+}
+
+function pickForComparison(id) {
+  const index = comparisonPicks.indexOf(id);
+  if (index !== -1) comparisonPicks.splice(index, 1);
+  else {
+    if (comparisonPicks.length === 2) comparisonPicks.shift();
+    comparisonPicks.push(id);
+  }
+  if (comparisonPicks.length) {
+    const [selected, other = [second.value, first.value, "spaghetti", "chicken-solo-mambaling"].find(id => id !== selected)] = comparisonPicks;
+    first.value = selected;
+    second.value = other;
+  }
+  renderComparison();
+  updateMenuActions();
+  get("action-status").textContent = comparisonPicks.length === 2
+    ? "Two items selected. Open Compare to see them side by side."
+    : `${comparisonPicks.length} of 2 items selected for comparison.`;
+}
+
+function renderTray() {
+  let total = 0;
+  let kcal = 0;
+  let unknown = 0;
+  let itemCount = 0;
+  let hasStartingPrice = false;
+  get("tray-items").innerHTML = [...tray].map(([id, quantity]) => {
+    const item = byId[id];
+    total += item.price * quantity;
+    itemCount += quantity;
+    hasStartingPrice ||= Boolean(item.startsAt);
+    if (Number.isFinite(item.calories)) kcal += item.calories * quantity;
+    else unknown += quantity;
+    return `<li>
+      <div><strong>${item.name}</strong><span>${item.startsAt ? "from " : ""}${pesos(item.price * quantity)}</span></div>
+      <div class="quantity">
+        <button type="button" data-tray-item="${id}" data-tray-change="-1" aria-label="Remove one ${item.name}">−</button>
+        <span>${quantity}</span>
+        <button type="button" data-tray-item="${id}" data-tray-change="1" aria-label="Add one ${item.name}"${quantity === 99 ? " disabled" : ""}>+</button>
+      </div>
+    </li>`;
+  }).join("");
+  get("tray-empty").hidden = itemCount !== 0;
+  get("tray-count").textContent = itemCount;
+  const remaining = normalizedNumber(trayBudget, 500) - total;
+  const estimated = itemCount && unknown === itemCount ? "Unavailable" : `≈ ${calories(kcal)}`;
+  const calorieNote = unknown && unknown < itemCount ? ` (${unknown} without estimates)` : "";
+  get("tray-totals").innerHTML = `
+    <div><dt>Tray total</dt><dd>${hasStartingPrice ? "from " : ""}${pesos(total)}</dd></div>
+    <div><dt>Estimated calories</dt><dd>${estimated}${calorieNote}</dd></div>
+    <div><dt>${remaining < 0 ? "Over budget" : "Budget left"}</dt><dd${remaining < 0 ? ' class="over-budget"' : ""}>${pesos(Math.abs(remaining))}</dd></div>`;
+}
+
+function changeTray(id, delta) {
+  const quantity = Math.min(99, (tray.get(id) || 0) + delta);
+  if (quantity > 0) tray.set(id, quantity);
+  else tray.delete(id);
+  renderTray();
+  get("action-status").textContent = `${byId[id].name}: ${Math.max(0, quantity)} in tray.`;
+}
+
+function renderFamilyPrices() {
+  const people = normalizedNumber(groupSize, 4);
+  get("family-prices").innerHTML = familyOrders.map(item => `<li>
+    <div><strong>${item.name}</strong><span>${priceLabel(item)} total · ${item.serving}</span></div>
+    <strong class="family-per-person">${item.startsAt ? "from " : ""}₱${pesoPerPerson.format(item.price / people)}<small>per person</small></strong>
+  </li>`).join("");
+}
+
+for (const [field, fallback, render] of [[trayBudget, 500, renderTray], [groupSize, 4, renderFamilyPrices]]) {
+  field.addEventListener("input", render);
+  field.addEventListener("change", () => {
+    field.value = normalizedNumber(field, fallback);
+    render();
+  });
+}
+
+function buildShareUrl(section) {
+  const url = new URL(location.pathname, location.origin);
+  url.hash = section;
+  url.search = new URLSearchParams({
+    category: categoryPicker.value,
+    first: first.value,
+    second: second.value,
+    budget: normalizedNumber(trayBudget, 500),
+    people: normalizedNumber(groupSize, 4),
+    frontierScope: frontierScope.value,
+    frontierBudget: budget.value,
+  });
+  for (const [key, value] of [
+    ["q", menuSearch.value.trim()], ["max", menuPrice.value],
+    ["tray", [...tray].map(([id, quantity]) => `${id}:${quantity}`).join(",")],
+    ["picks", comparisonPicks.join(",")],
+  ]) {
+    if (value) url.searchParams.set(key, value);
+  }
+  return url.href;
+}
+
+async function shareView(button, section) {
+  const url = buildShareUrl(section);
+  try {
+    await navigator.clipboard.writeText(url);
+    const label = button.dataset.label ||= button.textContent;
+    button.textContent = "Link copied";
+    get("action-status").textContent = "Link copied to clipboard.";
+    setTimeout(() => { button.textContent = label; }, 1600);
+  } catch {
+    const field = get("share-url");
+    field.value = url;
+    get("share-dialog").showModal();
+    field.focus();
+    field.select();
+  }
+}
+
+function restoreSharedView() {
+  const params = new URLSearchParams(location.search);
+  for (const [field, key] of [[categoryPicker, "category"], [menuPrice, "max"], [first, "first"], [second, "second"], [frontierScope, "frontierScope"]]) {
+    const value = params.get(key);
+    if ([...field.options].some(option => option.value === value)) field.value = value;
+  }
+  menuSearch.value = (params.get("q") || "").slice(0, 100);
+  for (const [field, key, fallback] of [[trayBudget, "budget", 500], [groupSize, "people", 4]]) {
+    if (!params.has(key)) continue;
+    field.value = params.get(key);
+    field.value = normalizedNumber(field, fallback);
+  }
+  for (const entry of (params.get("tray") || "").split(",")) {
+    const [id, amount] = entry.split(":");
+    const quantity = Number(amount);
+    if (Object.hasOwn(byId, id) && Number.isInteger(quantity) && quantity > 0 && quantity <= 99) tray.set(id, quantity);
+  }
+  const picks = (params.get("picks") || "").split(",").filter(id => Object.hasOwn(byId, id));
+  comparisonPicks.push(...[...new Set(picks)].slice(0, 2));
+  frontierScope.dispatchEvent(new Event("change"));
+  if (params.has("frontierBudget")) {
+    const value = Number(params.get("frontierBudget"));
+    if (Number.isFinite(value)) budget.value = Math.max(0, Math.min(Number(budget.max), Math.round(value)));
+  }
+  updateBudget();
+}
+
+if (location.search) restoreSharedView();
+renderMenu();
+renderComparison();
+renderTray();
+renderFamilyPrices();
+
 const navLinks = [...document.querySelectorAll(".header nav a")];
 function showLinkedCategory(category) {
   categoryPicker.value = category;
-  renderMenu(category);
+  menuSearch.value = "";
+  menuPrice.value = "";
+  renderMenu();
   get("lineup").scrollIntoView();
 }
 function updateNavigation() {

@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#f7f5f0">
   <title>JollibeeMenu Frontier</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=fd94176">
+  <link rel="stylesheet" href="style.css?v=planner-1">
   <script src="mambaling-menu.js" defer></script>
-  <script src="app.js?v=fd94176" defer></script>
+  <script src="app.js?v=planner-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#lineup">Skip to the menu</a>
@@ -17,7 +17,7 @@
     <div class="shell header-inner">
       <a href="#top" class="brand" aria-label="JollibeeMenu Frontier home"><img src="assets/mark.svg" alt=""> <span>JollibeeMenu <strong>Frontier</strong></span></a>
       <nav aria-label="Main navigation">
-        <a href="#lineup" aria-current="location">Lineup</a><a href="#benchmarks">Benchmarks</a><a href="#model-cards">Model cards</a><a href="#frontier">Frontier</a>
+        <a href="#lineup" aria-current="location">Menu</a><a href="#planner">Budget planner</a><a href="#benchmarks">Benchmarks</a><a href="#model-cards">Compare</a><a href="#frontier">Frontier</a>
       </nav>
     </div>
   </header>
@@ -35,18 +35,60 @@
     </section>
     <section class="section" id="lineup" aria-labelledby="lineup-title">
       <div class="section-heading">
-        <p class="eyebrow">THE LINEUP</p>
-        <h2 id="lineup-title">Meet the models.</h2>
-        <p>Pick a favorite, then open its model card for the specs.</p>
+        <h2 id="lineup-title">Explore the menu</h2>
       </div>
       <div class="toolbar">
+        <label class="search-control" for="menu-search">Search menu
+          <input id="menu-search" type="search" placeholder="Chickenjoy, palabok, or pie" maxlength="100" aria-controls="menu-grid">
+        </label>
         <label class="category-control" for="menu-category">Menu category
           <select id="menu-category" aria-controls="menu-grid"></select>
         </label>
-        <span id="count" class="mono item-count" role="status"></span>
+        <label class="price-control" for="menu-price">Max price
+          <select id="menu-price" aria-controls="menu-grid">
+            <option value="">Any price</option><option value="100">₱100 or less</option><option value="150">₱150 or less</option><option value="250">₱250 or less</option>
+          </select>
+        </label>
+      </div>
+      <div class="menu-summary">
+        <span id="count" class="item-count" role="status"></span>
+        <div class="inline-actions">
+          <a class="utility-link" href="#planner">Tray (<span id="tray-count">0</span>)</a>
+          <a class="utility-link" href="#model-cards">Compare (<span id="compare-count">0</span>/2)</a>
+          <button class="utility-button" type="button" data-share="lineup">Share menu</button>
+        </div>
       </div>
       <div id="menu-grid" class="menu-grid"></div>
       <noscript><p>Enable JavaScript to browse the lineup and interactive benchmarks.</p></noscript>
+    </section>
+    <section class="section" id="planner" aria-labelledby="planner-title">
+      <div class="section-heading">
+        <h2 id="planner-title">Budget planner</h2>
+        <p>Build a tray from the menu or compare family orders by cost per person.</p>
+      </div>
+      <div class="planner-grid">
+        <section class="panel" aria-labelledby="tray-title">
+          <div class="panel-heading">
+            <h3 id="tray-title">Your tray</h3>
+            <button class="utility-button" type="button" data-share="planner">Share plan</button>
+          </div>
+          <label class="number-control" for="tray-budget">Budget (₱)
+            <input id="tray-budget" type="number" min="0" max="100000" step="1" value="500">
+          </label>
+          <ul id="tray-items" class="planner-list"></ul>
+          <p id="tray-empty" class="planner-note">Your tray is empty. <a href="#lineup">Browse the menu</a> to add items.</p>
+          <dl class="planner-totals" id="tray-totals" aria-live="polite"></dl>
+          <p class="footnote">Totals use listed prices. Choices and delivery fees can increase your total.</p>
+        </section>
+        <section class="panel" aria-labelledby="family-title">
+          <div class="panel-heading"><h3 id="family-title">Family orders</h3></div>
+          <label class="number-control" for="group-size">People sharing
+            <input id="group-size" type="number" min="1" max="99" step="1" value="4">
+          </label>
+          <p class="planner-note">Prices are split evenly. Check each order’s serving size before choosing.</p>
+          <ul id="family-prices" class="planner-list family-prices" tabindex="0" aria-label="Family order prices per person"></ul>
+        </section>
+      </div>
     </section>
     <section class="section" id="benchmarks" aria-labelledby="bench-title">
       <div class="section-heading">
@@ -78,6 +120,7 @@
           <label>Second menu item <select id="second-model"></select></label>
         </div>
         <div id="comparison"></div>
+        <div class="inline-actions"><button class="utility-button" type="button" data-share="model-cards">Share comparison</button></div>
       </div>
     </section>
     <section class="section" id="frontier" aria-labelledby="frontier-title">
@@ -98,6 +141,7 @@
         <div id="budget-result" aria-live="polite" class="budget-result"></div>
         <div id="plot"></div>
         <p class="footnote" id="frontier-note"></p>
+        <button class="utility-button" type="button" data-share="frontier">Share frontier</button>
       </div>
     </section>
     <details class="sources" id="sources">
@@ -132,6 +176,13 @@
     </details>
   </main>
   <footer class="shell footer"><a class="brand" href="#top"><img src="assets/mark.svg" alt=""> <span>JollibeeMenu <strong>Frontier</strong></span></a><p>Unofficial Jollibee menu guide.</p></footer>
+  <div id="action-status" class="visually-hidden" role="status"></div>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <form method="dialog"><button class="close" aria-label="Close share link">×</button></form>
+    <h2 id="share-title">Share this view</h2>
+    <label for="share-url">Copy this link</label>
+    <input id="share-url" type="text" readonly>
+  </dialog>
   <dialog id="model-dialog" aria-labelledby="dialog-title">
     <form method="dialog"><button class="close" aria-label="Close model card" autofocus>×</button></form>
     <div id="dialog-content"></div>
